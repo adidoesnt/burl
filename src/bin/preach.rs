@@ -4,7 +4,7 @@ use clap::Parser;
 #[command(
     name = "preach",
     version = "0.1.0",
-    about = "say it again for those on stdout"
+    about = "say it again for those on stdout. burl's implementation of 'echo'."
 )]
 struct PreachArgs {
     /// Vec<String> to print
