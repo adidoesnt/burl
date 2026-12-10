@@ -2,7 +2,7 @@ use anyhow::Result;
 use clap::{Parser, builder::ArgPredicate};
 use std::{
     fs::File,
-    io::{BufRead, BufReader, stdin},
+    io::{BufRead, BufReader, Read, stdin},
     process,
 };
 
@@ -75,7 +75,9 @@ fn read(reader: &mut dyn BufRead, n: usize, is_lines_mode: bool) -> Result<()> {
             }
         }
     } else {
-        // reader.take(n as u64)
+        reader.take(n as u64).read_to_string(&mut buf)?;
+        print!("{}", &buf);
+        buf.clear();
     }
 
     Ok(())
@@ -86,18 +88,23 @@ fn run() -> Result<()> {
     args.process();
 
     for (i, file_path) in args.file_paths.iter().enumerate() {
-        let mut reader = open(&file_path)?;
+        match open(&file_path) {
+            Ok(mut reader) => {
+                if args.show_headers && i > 0 {
+                    println!("\n==> {} <==", &file_path)
+                } else if args.show_headers {
+                    println!("==> {} <==", &file_path)
+                }
 
-        if args.show_headers && i > 0 {
-            println!("\n==> {} <==", &file_path)
-        } else if args.show_headers {
-            println!("==> {} <==", &file_path)
-        }
-
-        if args.num_lines.is_some() {
-            read(&mut reader, args.num_lines.unwrap(), true)?
-        } else {
-            read(&mut reader, args.num_bytes.unwrap(), false)?
+                if args.num_lines.is_some() {
+                    read(&mut reader, args.num_lines.unwrap(), true)?
+                } else {
+                    read(&mut reader, args.num_bytes.unwrap(), false)?
+                }
+            }
+            Err(e) => {
+                eprintln!("{e}");
+            }
         }
     }
 
