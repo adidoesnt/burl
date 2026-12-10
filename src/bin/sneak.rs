@@ -2,7 +2,7 @@ use anyhow::Result;
 use clap::{Parser, builder::ArgPredicate};
 use std::{
     fs::File,
-    io::{BufRead, BufReader, Read, stdin},
+    io::{BufRead, BufReader, Read, stdin, stdout},
     process,
 };
 
@@ -75,9 +75,10 @@ fn read(reader: &mut dyn BufRead, n: usize, is_lines_mode: bool) -> Result<()> {
             }
         }
     } else {
-        reader.take(n as u64).read_to_string(&mut buf)?;
-        print!("{}", &buf);
-        buf.clear();
+        let mut limited = reader.take(n as u64);
+        // Write straight to stdout so that invalid bytes are not checked for
+        // which is what happened when we used read_to_string earlier.
+        std::io::copy(&mut limited, &mut stdout())?;
     }
 
     Ok(())
@@ -87,13 +88,19 @@ fn run() -> Result<()> {
     let mut args = SneakArgs::parse();
     args.process();
 
+    let mut had_error = false;
     for (i, file_path) in args.file_paths.iter().enumerate() {
         match open(&file_path) {
             Ok(mut reader) => {
+                let file_name = match file_path.as_str() {
+                    "-" => "'standard input'",
+                    _ => file_path,
+                };
+
                 if args.show_headers && i > 0 {
-                    println!("\n==> {} <==", &file_path)
+                    println!("\n==> {} <==", file_name)
                 } else if args.show_headers {
-                    println!("==> {} <==", &file_path)
+                    println!("==> {} <==", file_name)
                 }
 
                 if args.num_lines.is_some() {
@@ -103,9 +110,14 @@ fn run() -> Result<()> {
                 }
             }
             Err(e) => {
-                eprintln!("{e}");
+                eprintln!("sneak: cannot open '{}' for reading: {}", file_path, e);
+                had_error = true;
             }
         }
+    }
+
+    if had_error {
+        process::exit(1);
     }
 
     Ok(())
