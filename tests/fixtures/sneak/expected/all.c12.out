@@ -1,0 +1,12 @@
+==> tests/fixtures/sneak/inputs/empty.txt <==
+
+==> tests/fixtures/sneak/inputs/one.txt <==
+ä file with
+==> tests/fixtures/sneak/inputs/three.txt <==
+a file with
+==> tests/fixtures/sneak/inputs/no-newline.txt <==
+this file ha
+==> tests/fixtures/sneak/inputs/twelve.txt <==
+a
+file
+with

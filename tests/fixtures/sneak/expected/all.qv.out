@@ -1,0 +1,15 @@
+==> tests/fixtures/sneak/inputs/empty.txt <==
+
+==> tests/fixtures/sneak/inputs/one.txt <==
+ä file with one line of text.
+
+==> tests/fixtures/sneak/inputs/three.txt <==
+a file with
+three lines of text
+
+==> tests/fixtures/sneak/inputs/no-newline.txt <==
+this file has two lines
+and no trailing newline.
+==> tests/fixtures/sneak/inputs/twelve.txt <==
+a
+file
