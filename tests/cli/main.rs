@@ -1,5 +1,6 @@
 mod cap;
 mod preach;
+mod sneak;
 mod tru;
 mod yap;
 mod yo;
@@ -28,11 +29,7 @@ fn run_successful_test_against_pred<T: Predicate<str>>(
         .stdout(pred)
 }
 
-fn run_successful_test_against_file(
-    bin: &str,
-    args: &[&str],
-    expected_file: &str,
-) {
+fn run_successful_test_against_file(bin: &str, args: &[&str], expected_file: &str) {
     let expected = fs::read_to_string(expected_file).expect("Failed to read fixture file");
     let output = String::from_utf8(
         Command::cargo_bin(bin)
