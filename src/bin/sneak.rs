@@ -62,9 +62,9 @@ fn open(file_path: &str) -> Result<Box<dyn BufRead>> {
 }
 
 fn read(reader: &mut dyn BufRead, n: usize, is_lines_mode: bool) -> Result<()> {
-    let mut buf = String::new();
-
     if is_lines_mode {
+        let mut buf = String::new();
+        
         for _ in 0..n {
             let len = reader.read_line(&mut buf)?;
             print!("{}", &buf);
