@@ -92,21 +92,26 @@ fn use_reader(reader: &mut dyn BufRead, numbering: &Numbering, i_start: &usize) 
     Ok(i)
 }
 
-/// Burl's implementation of "cat".
-/// Reads from a list of inputs (either files or stdin or both).
-/// Takes either "-n" (number lines) or "-b" (number non-blank).
-/// Both flags are accepted but "-b" supersedes "-n".
-fn main() -> Result<()> {
-    let args = YapArgs::parse();
-
+fn run(args: YapArgs) -> Result<()> {
     let numbering = get_numbering(&args);
     // In the GNU version, numbering continues across files
     let mut i: usize = 0;
 
-    for file_path in args.file_paths {
+    for file_path in &args.file_paths {
         let mut reader = get_reader(&file_path)?;
         i += use_reader(&mut reader, &numbering, &i)?;
     }
 
     Ok(())
+}
+
+/// Burl's implementation of "cat".
+/// Reads from a list of inputs (either files or stdin or both).
+/// Takes either "-n" (number lines) or "-b" (number non-blank).
+/// Both flags are accepted but "-b" supersedes "-n".
+fn main() {
+    if let Err(e) = run(YapArgs::parse()) {
+        eprintln!("{}", e);
+        std::process::exit(1);
+    }
 }
