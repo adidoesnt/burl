@@ -1,6 +1,7 @@
 mod cap;
 mod preach;
 mod sneak;
+mod tldr;
 mod tru;
 mod yap;
 mod yo;
