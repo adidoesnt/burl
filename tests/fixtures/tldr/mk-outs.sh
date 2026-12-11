@@ -56,9 +56,11 @@ gwc -l     "${ALL[@]}" > "$OUT/all.l.out"
 gwc -wm    "${ALL[@]}" > "$OUT/all.wm.out"
 gwc -lwcm  "${ALL[@]}" > "$OUT/all.lwcm.out"
 
-# Reading from stdin (no filename column)
-gwc     < "$IN/atlamal.txt" > "$OUT/atlamal.txt.stdin.out"
-gwc -m  < "$IN/atlamal.txt" > "$OUT/atlamal.txt.m.stdin.out"
-gwc -l  < "$IN/fox.txt"     > "$OUT/fox.txt.l.stdin.out"
+# Reading from stdin (no filename column). Piped, not redirected, to match
+# the Rust tests' write_stdin: with a pipe wc can't stat a size, so GNU pads
+# every column to width 7.
+cat "$IN/atlamal.txt" | gwc    > "$OUT/atlamal.txt.stdin.out"
+cat "$IN/atlamal.txt" | gwc -m > "$OUT/atlamal.txt.m.stdin.out"
+cat "$IN/fox.txt"     | gwc -l > "$OUT/fox.txt.l.stdin.out"
 
 echo "Wrote $(ls "$OUT" | wc -l | tr -d ' ') files to $OUT"
